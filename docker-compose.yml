@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  openclaw:
+    # 本地构建（开发时使用）
+    # build: .
+    # image: openclaw:fnos
+    
+    # 远程Docker Hub镜像（部署时使用）
+    image: your-dockerhub-username/openclaw:fnos
+    container_name: openclaw
+    ports:
+      - "28789:18789"
+    volumes:
+      - ./openclaw-data:/root/.openclaw
+    environment:
+      - OPENCLAW_GATEWAY_TOKEN=owdiabshppoajs29uakjsnd09390bn891n!3
+    restart: unless-stopped
+    command: openclaw gateway run --allow-unconfigured
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:18789/health", "||", "exit", "0"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  openclaw-data:
+    external: false
